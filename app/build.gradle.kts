@@ -52,7 +52,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Oh My Monev Dev")
+            resValue("string", "app_name", "Money by dimas")
         }
         release {
             isMinifyEnabled = false
