@@ -295,7 +295,7 @@ fun ScheduleTab(
             }
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("schedule-readiness-banner"),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer,
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary),
             ) {
@@ -332,7 +332,7 @@ fun ScheduleTab(
         if (modelProgress != null) {
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("model-download-progress"),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
@@ -406,7 +406,7 @@ fun ScheduleTab(
         if (guideExpanded) {
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("schedule-guide-card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
@@ -830,7 +830,7 @@ internal fun AlarmEditor(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(32.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
@@ -1167,13 +1167,13 @@ internal fun AlarmEditor(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(24.dp))
+                                .clip(RoundedCornerShape(32.dp))
                                 .toggleable(
                                     value = retryEnabled,
                                     role = Role.Switch,
                                     onValueChange = { onToggleRetry() },
                                 ),
-                            shape = RoundedCornerShape(24.dp),
+                            shape = RoundedCornerShape(32.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         ) {
@@ -1288,7 +1288,7 @@ internal fun TemplateEditor(
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(32.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -1316,7 +1316,7 @@ internal fun TemplateEditor(
                         if (!allBlank && issues.isNotEmpty()) {
                             Surface(
                                 color = MaterialTheme.colorScheme.errorContainer,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
@@ -1460,7 +1460,7 @@ private fun AlarmCard(
         onClick = loggedClick("ScheduleTab:alarmCard", onOpen),
         enabled = controlsEnabled,
         modifier = Modifier.fillMaxWidth().testTag("alarm-card-$title"),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = if (controlsEnabled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -1604,7 +1604,7 @@ private fun RowScope.OptionPill(
     fontSizeSp: Int = 14,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(18.dp)
     val targetContainer = when {
         !enabled -> MaterialTheme.colorScheme.surface
         selected -> MaterialTheme.colorScheme.primary
@@ -1818,7 +1818,7 @@ private fun SubPageCard(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.42f),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -1956,7 +1956,7 @@ internal fun EditorField(
         minLines = 3,
         isError = trimmed > 5000,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(18.dp),
         supportingText = {
             Text(
                 text = if (trimmed > 5000) "$trimmed karakter (maks. 5000)" else "$trimmed / 100 karakter",

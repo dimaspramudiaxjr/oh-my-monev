@@ -12,11 +12,11 @@ import java.time.LocalTime
  * otomatis, dan selalu mengisi lalu mengirim.
  */
 data class ScheduleSettings(
-    /** Alarm pengingat "laporan belum diisi". Default 20:00. */
-    val reminderTime: LocalTime = LocalTime.of(20, 0),
+    /** Alarm pengingat "laporan belum diisi". Default 17:00. */
+    val reminderTime: LocalTime = LocalTime.of(17, 0),
 
-    /** Alarm pengisian darurat. Default 22:30. */
-    val escalationTime: LocalTime = LocalTime.of(22, 30),
+    /** Alarm pengisian darurat. Default 20:00. */
+    val escalationTime: LocalTime = LocalTime.of(20, 0),
 
     val reminderDays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
     val escalationDays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),

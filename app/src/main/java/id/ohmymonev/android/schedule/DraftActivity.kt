@@ -29,7 +29,7 @@ class DraftActivity : ComponentActivity() {
         val dates = if (todayOnly) listOf(WeeklyDrafts.today()) else WeeklyDrafts.week()
         setContent {
             OhMyMonevTheme(darkTheme = isSystemInDarkTheme()) {
-                Surface(Modifier.fillMaxSize()) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (todayOnly) "Cek lalu kirim" else "Draf minggu ini",
@@ -53,7 +53,7 @@ class DraftActivity : ComponentActivity() {
         Field("Pelajaran", draft.pelajaran) { update(draft.copy(pelajaran = it)) }
         Field("Kendala", draft.kendala) { update(draft.copy(kendala = it)) }
         if (canSend) {
-            Button(modifier = Modifier.fillMaxWidth(), onClick = {
+            id.ohmymonev.android.ui.GradientButton("Kirim", Modifier.fillMaxWidth()) {
                 message = when {
                     date != WeeklyDrafts.today() -> "Tanggal sudah berganti. Buka lagi aplikasinya."
                     !DeliveryGate().validate(draft).violations.isEmpty() -> "Tiap kolom harus 100-5000 karakter."
@@ -64,7 +64,7 @@ class DraftActivity : ComponentActivity() {
                         "Sedang dikirim. Tunggu notifikasi hasilnya."
                     }
                 }
-            }) { Text("Kirim") }
+            }
             Text(message)
         }
     }

@@ -117,10 +117,10 @@ fun AppRoot(
             },
             floatingActionButton = {
                 if (!settingsOpen && selectedTab == TAB_HOME) {
-                    androidx.compose.material3.ExtendedFloatingActionButton(onClick = {
+                    GradientButton("Draf Mingguan") {
                         context.startActivity(android.content.Intent(context,
                             id.ohmymonev.android.schedule.DraftActivity::class.java))
-                    }) { Text("Draf Mingguan") }
+                    }
                 }
             },
         ) { padding ->

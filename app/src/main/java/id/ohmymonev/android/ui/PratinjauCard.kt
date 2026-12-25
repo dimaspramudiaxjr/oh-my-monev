@@ -62,7 +62,7 @@ internal fun PratinjauCard(
         !prepared.sourceReadComplete && !prepared.sourceUnavailable
     Surface(
         modifier = modifier.fillMaxWidth().testTag("automatic-preview"),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -178,7 +178,7 @@ internal fun PreviewPage(prepared: PreparedReport, onBack: () -> Unit) {
                 )
                 if (prepared.issues.isNotEmpty()) {
                     Surface(color = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer, shape = RoundedCornerShape(12.dp)) {
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(12.dp)) {
                             Text(if (isTemplate || isPreviousReport) "Draf belum siap" else "Hasil AI belum siap", fontSize = 18.sp)
                             TextButton(

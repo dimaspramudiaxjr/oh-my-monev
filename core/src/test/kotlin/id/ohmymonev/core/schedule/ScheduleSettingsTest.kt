@@ -10,8 +10,8 @@ class ScheduleSettingsTest {
     @Test
     fun `defaults match the locked night ladder D7`() {
         val s = ScheduleSettings()
-        assertEquals(LocalTime.of(20, 0), s.reminderTime)
-        assertEquals(LocalTime.of(22, 30), s.escalationTime)
+        assertEquals(LocalTime.of(17, 0), s.reminderTime)
+        assertEquals(LocalTime.of(20, 0), s.escalationTime)
     }
 
     @Test

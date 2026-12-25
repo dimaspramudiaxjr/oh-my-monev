@@ -107,7 +107,7 @@ internal fun SettingsScreen(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("settings-theme-card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
@@ -145,7 +145,7 @@ internal fun SettingsScreen(
             if (modelPresent || modelBytes > 0L || transfer.busy || transfer.deleteError != null) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("settings-storage-card"),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -217,7 +217,7 @@ internal fun SettingsScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("settings-about-card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {

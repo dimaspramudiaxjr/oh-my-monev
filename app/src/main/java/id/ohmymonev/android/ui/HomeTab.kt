@@ -457,7 +457,7 @@ internal fun HomeTab(
         // Ringkasan malam ini: bukti alarm + apa yang akan terjadi.
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
@@ -474,7 +474,7 @@ internal fun HomeTab(
                 Text("Uji mesin memakai halaman tiruan. Tes alarm memerlukan Pengisian darurat aktif", style = MaterialTheme.typography.bodySmall)
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("location-diagnostic"),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Column(
@@ -552,7 +552,7 @@ internal fun UpdateBannerCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("update-banner"),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
     ) {
@@ -740,7 +740,7 @@ private fun ReadinessCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

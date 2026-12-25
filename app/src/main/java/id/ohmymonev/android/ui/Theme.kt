@@ -1,12 +1,27 @@
 package id.ohmymonev.android.ui
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -24,32 +39,32 @@ import androidx.core.view.WindowCompat
 // Calm, high-contrast base: near-white grouped background, white surfaces,
 // one accent, hairline outlines. Color carries meaning, not decoration.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0A6BFF),
+    primary = Color(0xFF2F45F0),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE7F0FF),
+    primaryContainer = Color(0xFFE3E8FF),
     onPrimaryContainer = Color(0xFF0A3D91),
     secondary = Color(0xFF0A3D91),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE7F0FF),
+    secondaryContainer = Color(0xFFE3E8FF),
     onSecondaryContainer = Color(0xFF101215),
     tertiary = Color(0xFFE88D67),
     onTertiary = Color(0xFF0A3D91),
     tertiaryContainer = Color(0xFFFFF3E0),
     onTertiaryContainer = Color(0xFF5C3200),
-    background = Color(0xFFF5F8FF),
+    background = Color(0xFFE6EBF1),
     onBackground = Color(0xFF101215),
-    surface = Color(0xFFFFFFFF),
-    surfaceTint = Color(0xFF0A6BFF),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF5F8FF),
-    surfaceContainer = Color(0xFFF5F8FF),
-    surfaceContainerHigh = Color.White,
-    surfaceContainerHighest = Color(0xFFE7F0FF),
+    surface = Color(0xFFF7F9FB),
+    surfaceTint = Color(0xFF2F45F0),
+    surfaceContainerLowest = Color(0xFFF7F9FB),
+    surfaceContainerLow = Color(0xFFE6EBF1),
+    surfaceContainer = Color(0xFFE6EBF1),
+    surfaceContainerHigh = Color(0xFFF7F9FB),
+    surfaceContainerHighest = Color(0xFFE3E8FF),
     onSurface = Color(0xFF101215),
-    surfaceVariant = Color(0xFFF6F7F9),
+    surfaceVariant = Color(0xFFEEF1F5),
     onSurfaceVariant = Color(0xFF5F6570),
-    outline = Color(0xFFC9CDD4),
-    outlineVariant = Color(0xFFE6E8EC),
+    outline = Color(0xFFC3CBD6),
+    outlineVariant = Color(0xFFFFFFFF),
     error = Color(0xFFDB162F),
     onError = Color.White,
     errorContainer = Color(0xFFFCE8E6),
@@ -192,6 +207,21 @@ fun OhMyMonevTheme(
         LocalStatusColors provides statusColors,
         LocalDarkTheme provides darkTheme,
     ) {
-        MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
+        MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = Shapes(
+            extraSmall = RoundedCornerShape(14.dp), small = RoundedCornerShape(18.dp),
+            medium = RoundedCornerShape(26.dp), large = RoundedCornerShape(30.dp),
+        ), content = content)
     }
+}
+
+/** Tombol kapsul bergradasi biru-ungu. */
+@Composable
+fun GradientButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.shadow(10.dp, CircleShape).clip(CircleShape)
+            .background(Brush.horizontalGradient(listOf(Color(0xFF2486EB), Color(0xFF3B2BFA))))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 28.dp, vertical = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge) }
 }

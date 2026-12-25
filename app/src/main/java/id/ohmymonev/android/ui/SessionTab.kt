@@ -216,7 +216,7 @@ fun SessionTab(modifier: Modifier = Modifier) {
         pageError?.let { errorMessage ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Text(
@@ -229,7 +229,7 @@ fun SessionTab(modifier: Modifier = Modifier) {
         }
         Surface(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
@@ -382,7 +382,7 @@ internal fun SessionStatusCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("session-status"),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
