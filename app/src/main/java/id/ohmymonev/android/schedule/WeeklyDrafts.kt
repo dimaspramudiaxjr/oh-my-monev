@@ -11,14 +11,16 @@ import androidx.core.app.NotificationManagerCompat
 import id.ohmymonev.android.R
 import id.ohmymonev.core.model.ReportDraft
 import id.ohmymonev.core.schedule.ScheduleCalculator
+import id.ohmymonev.core.validator.DeliveryGate
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Draf Senin-Sabtu buatan pengguna + pengingat 16.30 WIB. */
+/** Draf Senin-Sabtu: muncul 08.00, terkirim otomatis 16.00 WIB (cadangan 16.30). */
 object WeeklyDrafts {
-    private val TIME = LocalTime.of(16, 30)
+    const val SEND = "send"
+    private val SHOW = LocalTime.of(8, 0)
     private fun prefs(c: Context) = c.getSharedPreferences("weekly_drafts", Context.MODE_PRIVATE)
     fun today(): LocalDate = LocalDate.now(ScheduleCalculator.asiaJakarta)
 
@@ -40,11 +42,18 @@ object WeeklyDrafts {
     }
 
     fun arm(c: Context) {
+        schedule(c, 1630, SHOW, null)
+        schedule(c, 1600, LocalTime.of(16, 0), SEND)
+        schedule(c, 1601, LocalTime.of(16, 30), SEND)
+    }
+
+    private fun schedule(c: Context, code: Int, time: LocalTime, action: String?) {
         val alarm = c.getSystemService(AlarmManager::class.java) ?: return
-        var next = ZonedDateTime.now(ScheduleCalculator.asiaJakarta).with(TIME)
+        var next = ZonedDateTime.now(ScheduleCalculator.asiaJakarta).with(time)
         while (!next.isAfter(ZonedDateTime.now(ScheduleCalculator.asiaJakarta)) ||
             next.dayOfWeek == DayOfWeek.SUNDAY) next = next.plusDays(1)
-        val pending = PendingIntent.getBroadcast(c, 1630, Intent(c, DraftReceiver::class.java),
+        val pending = PendingIntent.getBroadcast(c, code,
+            Intent(c, DraftReceiver::class.java).setAction(action),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val at = next.toInstant().toEpochMilli()
         if (android.os.Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms())
@@ -72,8 +81,19 @@ class DraftReceiver : BroadcastReceiver() {
         if (today.dayOfWeek == DayOfWeek.SUNDAY) return
         val factory = NotificationFactory(context)
         factory.ensureChannels()
-        if (!factory.canPostNotifications()) return
         val draft = WeeklyDrafts.load(context, today)
+        if (intent.action == WeeklyDrafts.SEND) {
+            // Draf kosong = sengaja tidak dikirim. Status "sudah terisi" dicek sebelum mengirim.
+            if (DeliveryGate().validate(draft).violations.isEmpty()) {
+                WeeklyDrafts.queue(today, draft)
+                AutoFillService.start(context)
+            } else if (factory.canPostNotifications()) {
+                NotificationManagerCompat.from(context).notify(1630, factory.info(
+                    "Draf tidak dikirim", "Draf hari ini kosong atau kurang dari 100 karakter per kolom."))
+            }
+            return
+        }
+        if (!factory.canPostNotifications()) return
         val text = draft.aktivitas.ifBlank { "Belum ada draf untuk hari ini. Ketuk untuk mengisi." }
         val open = PendingIntent.getActivity(context, 1631,
             Intent(context, DraftActivity::class.java).putExtra(DraftActivity.EXTRA_TODAY, true)
@@ -82,7 +102,7 @@ class DraftReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(1630,
             NotificationCompat.Builder(context, NotificationFactory.CHANNEL_REMINDER)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Draf laporan hari ini")
+                .setContentTitle("Cek draf, terkirim otomatis 16.00")
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build())
