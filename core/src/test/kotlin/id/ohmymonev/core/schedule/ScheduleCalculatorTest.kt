@@ -43,8 +43,8 @@ class ScheduleCalculatorTest {
             escalationEnabled = true,
         )
         val fires = ScheduleCalculator.nextFires(at(normalDay, 8, 0), s)
-        assertEquals(at(normalDay, 20, 0), fires.getValue(ScheduleCalculator.KEY_REMINDER))
-        assertEquals(at(normalDay.plusDays(4), 22, 30), fires.getValue(ScheduleCalculator.KEY_ESCALATION))
+        assertEquals(at(normalDay, 17, 0), fires.getValue(ScheduleCalculator.KEY_REMINDER))
+        assertEquals(at(normalDay.plusDays(4), 20, 0), fires.getValue(ScheduleCalculator.KEY_ESCALATION))
     }
 
     @Test
