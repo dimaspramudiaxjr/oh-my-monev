@@ -14,6 +14,7 @@ abstract class ArmAlarmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val recover = { AlarmRearmWork.enqueue(context) }
         ReceiverWork.launch(this, onTimeout = recover, onFailure = recover) {
+            WeeklyDrafts.arm(context)
             val settings = TimeSettingsStore(context).settingsOnce()
             ensureActive()
             val repo = id.ohmymonev.android.data.SessionRepository.get(context)

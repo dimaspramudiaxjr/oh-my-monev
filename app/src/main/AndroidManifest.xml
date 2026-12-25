@@ -70,6 +70,18 @@
             android:exported="true"
             android:label="@string/diagnostics_label" />
 
+        <activity
+            android:name=".schedule.DraftActivity"
+            android:exported="false"
+            android:label="Draf Mingguan"
+            android:taskAffinity="id.ohmymonev.android.draft"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
+
+        <receiver
+            android:name=".schedule.DraftReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".schedule.ReminderReceiver"
             android:exported="false">

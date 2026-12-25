@@ -115,6 +115,14 @@ fun AppRoot(
                     }
                 }
             },
+            floatingActionButton = {
+                if (!settingsOpen && selectedTab == TAB_HOME) {
+                    androidx.compose.material3.ExtendedFloatingActionButton(onClick = {
+                        context.startActivity(android.content.Intent(context,
+                            id.ohmymonev.android.schedule.DraftActivity::class.java))
+                    }) { Text("Draf Mingguan") }
+                }
+            },
         ) { padding ->
             AnimatedContent(
                 targetState = if (settingsOpen) TAB_SETTINGS else selectedTab,

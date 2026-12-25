@@ -87,7 +87,7 @@ class AutoFillService : Service() {
         val bench = intent?.action == ACTION_BENCH
         val locationManager = getSystemService(android.location.LocationManager::class.java)
         val wantNativeLocation = !bench && FeatureReadiness.read(this).location &&
-            (id.ohmymonev.android.MainActivity.visible || FeatureReadiness.backgroundLocation(this)) &&
+            (id.ohmymonev.android.MainActivity.visible || DraftActivity.visible || FeatureReadiness.backgroundLocation(this)) &&
             locationManager?.let { androidx.core.location.LocationManagerCompat.isLocationEnabled(it) } == true
         try {
             nativeLocationAllowed = startAsForeground(factory, notification, wantNativeLocation)

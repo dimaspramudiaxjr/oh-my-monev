@@ -79,6 +79,10 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
         }
 
         SessionRepository.get(appContext).awaitLoaded()
+        id.ohmymonev.android.schedule.WeeklyDrafts.take()?.let {
+            sendManual(it, factory, settings, store, todayIso)
+            return
+        }
         if (!settings.masterEnabled || !settings.escalationEnabled ||
             !id.ohmymonev.android.schedule.FeatureReadiness.read(appContext).ready
         ) {
@@ -221,6 +225,36 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
         }
     }
 
+    /** Kirim draf yang sudah dicek pengguna; tanpa coba ulang otomatis. */
+    private suspend fun sendManual(
+        draft: id.ohmymonev.core.model.ReportDraft,
+        factory: NotificationFactory,
+        settings: ScheduleSettings,
+        store: AppStore,
+        todayIso: String,
+    ) {
+        val status = withTimeoutOrNull(45_000) { SiteStatusProbe(appContext).check() }
+        val account = status?.account
+        if (status?.sessionActive != true || status.today != TodayState.UNFILLED || account == null) {
+            val reason = if (status?.today == TodayState.FILLED) "Laporan hari ini sudah terisi."
+                else status?.error ?: "Belum bisa dikirim. Cek internet, sesi, dan status hari ini."
+            post(factory, NotificationFactory.NOTIF_ID_REMINDER, factory.info("Draf tidak dikirim", reason))
+            AutoFillService.finished(appContext)
+            return
+        }
+        val engine = WebViewEngine(appContext, DEFAULT_SITE_PROFILE, runCallbacks(
+            todayIso, store, factory, settings,
+            account = account, contentSource = "AUTHORED", manual = true,
+        ))
+        activeEngine = engine
+        engine.runAutomation(
+            dateISO = todayIso,
+            draft = draft,
+            expectedSessionVersion = SessionRepository.get(appContext).state.value.version,
+            attempt = 1,
+        )
+    }
+
     /** Uji mesin terhadap halaman tiruan lokal: membuktikan jalur isi, centang, klik kirim. */
     private fun runBench(
         factory: NotificationFactory,
@@ -252,6 +286,7 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
         contentSource: String? = null,
         sourceDate: String? = null,
         reusedPreview: Boolean? = null,
+        manual: Boolean = false,
     ) = object : WebViewEngine.Callbacks {
         override fun onRunFinished(record: RunRecord) {
             activeEngine = null
@@ -277,7 +312,7 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
                         detail = if (!confirmed && record.outcome == EngineOutcome.SUBMITTED)
                             "Pengiriman belum terkonfirmasi. Periksa status sebelum mencoba lagi."
                         else record.detail,
-                        trigger = "EMERGENCY",
+                        trigger = if (manual) "MANUAL" else "EMERGENCY",
                         contentSource = contentSource,
                         sourceDate = sourceDate,
                         reusedPreview = reusedPreview,
@@ -289,7 +324,7 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
                             post(
                                 factory,
                                 NotificationFactory.NOTIF_ID_REMINDER,
-                                factory.info("Pengisian darurat terkirim", finalRecord.provenanceSummary("\n")),
+                                factory.info(if (manual) "Laporan terkirim" else "Pengisian darurat terkirim", finalRecord.provenanceSummary("\n")),
                             )
                         }
 
@@ -298,7 +333,11 @@ class EngineAutoFillDelegate(context: Context) : AutoFillDelegate {
                             // Hari sudah terisi atau libur: jangan pernah berbunyi "belum terkirim".
                             if (BuildConfig.DEBUG) Log.d("ohmymonev", "Hari ini tidak perlu diisi (sudah terisi atau libur).")
 
-                        else -> {
+                        else -> if (manual) {
+                            post(factory, NotificationFactory.NOTIF_ID_REMINDER, factory.info(
+                                "Pengiriman belum berhasil",
+                                "Draf tetap tersimpan. Cek status di Monev sebelum mencoba lagi."))
+                        } else {
                             post(factory, NotificationFactory.NOTIF_ID_ESCALATION, factory.escalation(finalRecord.provenanceSummary("\n")))
                             handleEmergencyFailure(finalRecord, store, settings)
                         }
