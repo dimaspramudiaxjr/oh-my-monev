@@ -22,6 +22,7 @@ object WeeklyDrafts {
     const val SEND = "send"
     private val SHOW = LocalTime.of(8, 0)
     private fun prefs(c: Context) = c.getSharedPreferences("weekly_drafts", Context.MODE_PRIVATE)
+    fun sendTime(d: DayOfWeek): LocalTime = LocalTime.of(if (d == DayOfWeek.SATURDAY) 12 else 16, 0)
     fun today(): LocalDate = LocalDate.now(ScheduleCalculator.asiaJakarta)
 
     /** Senin-Sabtu minggu ini; hari Minggu menampilkan minggu depan. */
@@ -42,20 +43,20 @@ object WeeklyDrafts {
     }
 
     fun arm(c: Context) {
-        schedule(c, 1630, SHOW, null)
-        schedule(c, 1600, LocalTime.of(16, 0), SEND)
-        schedule(c, 1601, LocalTime.of(16, 30), SEND)
+        schedule(c, 1630, { SHOW }, null)
+        schedule(c, 1600, { sendTime(it) }, SEND)
+        schedule(c, 1601, { sendTime(it).plusMinutes(30) }, SEND)
     }
 
-    private fun schedule(c: Context, code: Int, time: LocalTime, action: String?) {
+    private fun schedule(c: Context, code: Int, time: (DayOfWeek) -> LocalTime, action: String?) {
         val alarm = c.getSystemService(AlarmManager::class.java) ?: return
-        var next = ZonedDateTime.now(ScheduleCalculator.asiaJakarta).with(time)
-        while (!next.isAfter(ZonedDateTime.now(ScheduleCalculator.asiaJakarta)) ||
+        var next = ZonedDateTime.now(ScheduleCalculator.asiaJakarta)
+        while (!next.with(time(next.dayOfWeek)).isAfter(ZonedDateTime.now(ScheduleCalculator.asiaJakarta)) ||
             next.dayOfWeek == DayOfWeek.SUNDAY) next = next.plusDays(1)
         val pending = PendingIntent.getBroadcast(c, code,
             Intent(c, DraftReceiver::class.java).setAction(action),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val at = next.toInstant().toEpochMilli()
+        val at = next.with(time(next.dayOfWeek)).toInstant().toEpochMilli()
         if (android.os.Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms())
             alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
         else alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
@@ -102,7 +103,7 @@ class DraftReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(1630,
             NotificationCompat.Builder(context, NotificationFactory.CHANNEL_REMINDER)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Cek draf, terkirim otomatis 16.00")
+                .setContentTitle("Cek draf, terkirim otomatis ${if (today.dayOfWeek == DayOfWeek.SATURDAY) "12.00" else "16.00"}")
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build())
