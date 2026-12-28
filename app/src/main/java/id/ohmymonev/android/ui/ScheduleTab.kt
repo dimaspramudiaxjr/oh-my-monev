@@ -366,6 +366,8 @@ fun ScheduleTab(
             editing = AlarmId.REMINDER
         }
 
+        AutoSendCard()
+
         AlarmCard(
             title = "Pengisian darurat",
             inactiveSubtitle = "Kirim laporan otomatis jika lupa absen",
@@ -1435,7 +1437,7 @@ private fun UnsavedChangesDialog(
 
 /** Keep the purpose and instructions as prominent as the scheduled time. */
 @Composable
-private fun AlarmCard(
+internal fun AlarmCard(
     title: String,
     time: LocalTime,
     days: Set<DayOfWeek>,

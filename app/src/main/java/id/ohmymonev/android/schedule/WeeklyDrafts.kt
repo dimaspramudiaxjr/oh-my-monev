@@ -17,12 +17,28 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Draf Senin-Sabtu: muncul 08.00, terkirim otomatis 16.00 WIB (cadangan 16.30). */
+/** Draf Senin-Sabtu: muncul 08.00, terkirim otomatis pada jam pilihan (bawaan 16.00, Sabtu 12.00; cadangan +30 menit). */
 object WeeklyDrafts {
     const val SEND = "send"
     private val SHOW = LocalTime.of(8, 0)
     private fun prefs(c: Context) = c.getSharedPreferences("weekly_drafts", Context.MODE_PRIVATE)
-    fun sendTime(d: DayOfWeek): LocalTime = LocalTime.of(if (d == DayOfWeek.SATURDAY) 12 else 16, 0)
+    fun enabled(c: Context) = prefs(c).getBoolean("auto.enabled", true)
+    fun sendTime(c: Context, d: DayOfWeek): LocalTime {
+        val saturday = d == DayOfWeek.SATURDAY
+        val minutes = prefs(c).getInt(if (saturday) "auto.saturday" else "auto.weekday", (if (saturday) 12 else 16) * 60)
+        return LocalTime.of(minutes / 60, minutes % 60)
+    }
+
+    fun configure(c: Context, on: Boolean, weekday: LocalTime, saturday: LocalTime) {
+        prefs(c).edit().putBoolean("auto.enabled", on)
+            .putInt("auto.weekday", weekday.hour * 60 + weekday.minute)
+            .putInt("auto.saturday", saturday.hour * 60 + saturday.minute).apply()
+        arm(c)
+    }
+
+    // Cadangan tidak boleh melewati tengah malam.
+    private fun backupTime(c: Context, d: DayOfWeek): LocalTime =
+        sendTime(c, d).let { if (it < LocalTime.of(23, 30)) it.plusMinutes(30) else it }
     fun today(): LocalDate = LocalDate.now(ScheduleCalculator.asiaJakarta)
 
     /** Senin-Sabtu minggu ini; hari Minggu menampilkan minggu depan. */
@@ -44,8 +60,8 @@ object WeeklyDrafts {
 
     fun arm(c: Context) {
         schedule(c, 1630, { SHOW }, null)
-        schedule(c, 1600, { sendTime(it) }, SEND)
-        schedule(c, 1601, { sendTime(it).plusMinutes(30) }, SEND)
+        schedule(c, 1600, { sendTime(c, it) }, SEND)
+        schedule(c, 1601, { backupTime(c, it) }, SEND)
     }
 
     private fun schedule(c: Context, code: Int, time: (DayOfWeek) -> LocalTime, action: String?) {
@@ -84,6 +100,7 @@ class DraftReceiver : BroadcastReceiver() {
         factory.ensureChannels()
         val draft = WeeklyDrafts.load(context, today)
         if (intent.action == WeeklyDrafts.SEND) {
+            if (!WeeklyDrafts.enabled(context)) return
             // Draf kosong = sengaja tidak dikirim. Status "sudah terisi" dicek sebelum mengirim.
             if (DeliveryGate().validate(draft).violations.isEmpty()) {
                 WeeklyDrafts.queue(today, draft)
@@ -103,7 +120,9 @@ class DraftReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(1630,
             NotificationCompat.Builder(context, NotificationFactory.CHANNEL_REMINDER)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Cek draf, terkirim otomatis ${if (today.dayOfWeek == DayOfWeek.SATURDAY) "12.00" else "16.00"}")
+                .setContentTitle(if (WeeklyDrafts.enabled(context))
+                    "Cek draf, terkirim otomatis ${WeeklyDrafts.sendTime(context, today.dayOfWeek)}"
+                    else "Cek draf hari ini")
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build())
